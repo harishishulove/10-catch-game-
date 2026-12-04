@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123c31">
+  <meta name="description" content="10 Catch — six-player online card game">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>10 Catch</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>10 CATCH</h1>
+    <p class="tagline">Six players · Two teams · Catch the tens</p>
+    <section id="entry">
+      <input id="name" placeholder="Your name" maxlength="20" autocomplete="nickname">
+      <button id="create">Create room</button>
+      <div class="join"><input id="code" placeholder="6-digit room code" maxlength="6" inputmode="numeric"><button id="join">Join room</button></div>
+    </section>
+    <section id="game" hidden>
+      <h2>Room <span id="room"></span></h2>
+      <p id="connection">Connecting…</p>
+      <p id="status"></p>
+      <div id="players"></div>
+      <button id="start" hidden>Start game</button>
+      <p id="info"></p>
+      <div id="hand"></div>
+    </section>
+    <p id="error" role="alert" aria-live="polite"></p>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
+</body>
+</html>
