@@ -1,0 +1,9 @@
+{
+  "name": "10-catch-six-player",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Six-player online 10 Catch card game prototype",
+  "main": "server.js",
+  "scripts": {"start": "node server.js"},
+  "dependencies": {"express": "^4.21.2", "socket.io": "^4.8.1"}
+}
