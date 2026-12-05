@@ -13,21 +13,12 @@ function playerName() {
 }
 
 function setupControls() {
-  if (!$('bots')) {
-    const btn = document.createElement('button');
-    btn.id = 'bots';
-    btn.textContent = 'Play with Bots';
-    btn.hidden = true;
-
-    $('start').insertAdjacentElement('afterend', btn);
-
-    btn.onclick = () => {
-      $('error').textContent = '';
-      btn.disabled = true;
-      btn.textContent = 'Starting bot game...';
-      socket.emit('startWithBots');
-    };
-  }
+  $('bots').onclick = () => {
+    $('error').textContent = '';
+    $('bots').disabled = true;
+    $('bots').textContent = 'Starting bot game...';
+    socket.emit('startWithBots');
+  };
 
   if (!$('emojiPanel')) {
     const panel = document.createElement('div');
@@ -44,9 +35,7 @@ function setupControls() {
       const btn = document.createElement('button');
       btn.className = 'emoji-btn';
       btn.textContent = emoji;
-      btn.onclick = () => {
-        socket.emit('chatEmoji', { code: roomCode, emoji });
-      };
+      btn.onclick = () => socket.emit('chatEmoji', { code: roomCode, emoji });
       buttons.appendChild(btn);
     });
 
@@ -93,10 +82,6 @@ socket.on('joined', data => {
   $('entry').hidden = true;
   $('game').hidden = false;
   $('room').textContent = roomCode;
-
-  $('bots').hidden = false;
-  $('bots').disabled = false;
-  $('bots').textContent = 'Play with Bots';
 });
 
 socket.on('state', s => {
@@ -104,15 +89,13 @@ socket.on('state', s => {
   isHost = !!s.isHost;
 
   $('start').hidden = !isHost;
-  $('start').disabled =
-    s.started || !s.players.every(p => p.connected);
+  $('start').disabled = s.started || !s.players.every(p => p.connected);
 
-  const botButton = $('bots');
-  botButton.hidden = !isHost || s.started;
+  $('bots').hidden = !isHost || s.started;
 
   if (!s.started) {
-    botButton.disabled = false;
-    botButton.textContent = 'Play with Bots';
+    $('bots').disabled = false;
+    $('bots').textContent = 'Play with Bots';
   }
 
   $('status').textContent = s.started
@@ -131,9 +114,7 @@ socket.on('state', s => {
 });
 
 function renderSeats(s) {
-  const seats = document.querySelectorAll('.player-seat');
-
-  seats.forEach((element, relativeIndex) => {
+  document.querySelectorAll('.player-seat').forEach((element, relativeIndex) => {
     const actualSeat = (mySeat - 1 + relativeIndex) % 6;
     const player = s.players.find(p => p.seat === actualSeat + 1);
 
@@ -164,15 +145,12 @@ function renderSeats(s) {
 }
 
 function renderCenter(s) {
-  $('centerCards').innerHTML = (s.trick || []).map(play => {
-    const card = play.card;
-    return `
-      <div class="played-card ${cardColor(card.suit)}">
-        <small>P${play.seat}</small>
-        <strong>${escapeHtml(card.rank)}${escapeHtml(card.suit)}</strong>
-      </div>
-    `;
-  }).join('');
+  $('centerCards').innerHTML = (s.trick || []).map(play => `
+    <div class="played-card ${cardColor(play.card.suit)}">
+      <small>P${play.seat}</small>
+      <strong>${escapeHtml(play.card.rank)}${escapeHtml(play.card.suit)}</strong>
+    </div>
+  `).join('');
 }
 
 function renderTrump(s) {
@@ -203,22 +181,18 @@ function renderTeamSlots(id, cards) {
 
 function renderHand(s) {
   $('hand').innerHTML = (s.hand || []).map(card => `
-    <button
-      class="card ${cardColor(card.suit)}"
+    <button class="card ${cardColor(card.suit)}"
       data-card="${escapeAttr(card.id)}"
-      ${!s.started || s.turn !== mySeat ? 'disabled' : ''}
-    >
+      ${!s.started || s.turn !== mySeat ? 'disabled' : ''}>
       ${escapeHtml(card.rank)}${escapeHtml(card.suit)}
     </button>
   `).join('');
 
   $('hand').querySelectorAll('[data-card]').forEach(button => {
-    button.onclick = () => {
-      socket.emit('playCard', {
-        code: roomCode,
-        cardId: button.dataset.card
-      });
-    };
+    button.onclick = () => socket.emit('playCard', {
+      code: roomCode,
+      cardId: button.dataset.card
+    });
   });
 }
 
@@ -237,9 +211,7 @@ socket.on('chatEmoji', data => {
 });
 
 function cardColor(suit) {
-  return suit === '♥' || suit === '♦'
-    ? 'red-card'
-    : 'black-card';
+  return suit === '♥' || suit === '♦' ? 'red-card' : 'black-card';
 }
 
 function escapeHtml(value) {
@@ -258,10 +230,6 @@ function escapeAttr(value) {
 
 socket.on('errorMsg', message => {
   $('error').textContent = message;
-
-  const botButton = $('bots');
-  if (botButton) {
-    botButton.disabled = false;
-    botButton.textContent = 'Play with Bots';
-  }
+  $('bots').disabled = false;
+  $('bots').textContent = 'Play with Bots';
 });
