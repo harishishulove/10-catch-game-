@@ -1,20 +1,14 @@
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 12px;
+  padding: 10px;
   background: #102d25;
-  color: #fff;
+  color: white;
   font-family: Arial, sans-serif;
 }
 
-main {
-  width: 100%;
-  max-width: 900px;
-  margin: auto;
-}
+main { max-width: 900px; margin: auto; }
 
 h1 {
   text-align: center;
@@ -26,14 +20,13 @@ h1 {
   text-align: center;
   color: #c4d5cc;
   font-size: 13px;
-  margin: 0 0 18px;
+  margin-bottom: 16px;
 }
 
 input {
   width: 100%;
   padding: 13px;
   margin: 5px 0;
-  border: 1px solid #78958a;
   border-radius: 8px;
   font-size: 16px;
 }
@@ -46,58 +39,28 @@ button {
   color: #17251e;
   font-size: 15px;
   font-weight: bold;
-  cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
+#create, #join { width: 100%; margin: 5px 0; }
 
-#create,
-#join {
-  width: 100%;
-  margin: 5px 0;
-}
+.join { display: flex; gap: 7px; }
+.join input { min-width: 0; }
+.join button { white-space: nowrap; }
 
-.join {
-  display: flex;
-  gap: 7px;
-}
+.game-header { text-align: center; margin-bottom: 8px; }
+.game-header h2 { color: #f2c66d; margin: 5px; }
+.game-header p { margin: 4px; font-size: 13px; }
 
-.join input {
-  min-width: 0;
-}
-
-.join button {
-  white-space: nowrap;
-}
-
-.game-header {
-  text-align: center;
-  margin-bottom: 10px;
-}
-
-.game-header h2 {
-  margin: 5px;
-  color: #f2c66d;
-}
-
-.game-header p {
-  margin: 4px;
-  font-size: 13px;
-}
-
+/* Score slots just above the oval table */
 #scoreboard {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin: 10px 0;
+  margin: 8px 4px 12px;
 }
 
 .team-area {
   width: 48%;
-  min-height: 66px;
   padding: 7px;
   background: #1c493a;
   border: 1px solid #729786;
@@ -107,115 +70,129 @@ button:disabled {
 
 .team-area strong {
   display: block;
+  color: #f2c66d;
   font-size: 12px;
   margin-bottom: 6px;
-  color: #f2c66d;
 }
 
 .ten-slots {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .ten-slots span {
-  width: 31px;
-  height: 38px;
+  width: 29px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #e8e8df;
-  color: #222;
+  background: #eee;
   border-radius: 5px;
+  color: #171717;
   font-size: 12px;
   font-weight: bold;
 }
 
-.ten-slots .red-card {
-  color: #d21e2b;
+/* Oval table */
+#table {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  margin: 0 auto;
+  background: radial-gradient(ellipse, #287052, #164634 75%);
+  border: 8px solid #75482d;
+  border-radius: 48%;
+  box-shadow: inset 0 0 0 3px #b17a4a;
+  overflow: visible;
 }
 
-.ten-slots .black-card {
-  color: #171717;
-}
-
-/* Player names stay outside the table */
+/* Six seats around the oval */
 #seats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin: 12px 0;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .player-seat {
-  min-height: 54px;
-  padding: 7px 4px;
-  border: 1px solid #527565;
-  border-radius: 8px;
+  position: absolute;
+  width: 28%;
+  min-height: 52px;
+  padding: 6px 3px;
   background: #193d31;
-  text-align: center;
+  border: 1px solid #729786;
+  border-radius: 9px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   gap: 3px;
+  text-align: center;
   overflow: hidden;
+  pointer-events: auto;
 }
 
 .player-seat strong {
   font-size: 12px;
-  max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-.team-name,
-.player-count,
-.connection-dot {
+.team-name, .player-count, .connection-dot {
   font-size: 10px;
   color: #c8d9d0;
 }
 
-.player-seat.my-seat {
-  border: 2px solid #f2c66d;
-}
-
+.player-seat.my-seat,
 .player-seat.current-turn {
-  background: #315e46;
   border: 2px solid #f2c66d;
+  background: #315e46;
 }
 
-/* Main card playing table */
-#table {
-  position: relative;
-  width: 100%;
-  height: 340px;
-  background: radial-gradient(ellipse, #287052, #164634 75%);
-  border: 7px solid #75482d;
-  border-radius: 45%;
-  box-shadow: inset 0 0 0 3px #b17a4a;
-  margin: 12px auto;
-  overflow: hidden;
+/* Seat positions: top, upper sides, lower sides, bottom */
+.player-seat[data-seat="0"] {
+  left: 36%;
+  top: -65px;
+}
+.player-seat[data-seat="1"] {
+  right: -12px;
+  top: 22%;
+}
+.player-seat[data-seat="2"] {
+  right: -12px;
+  bottom: 18%;
+}
+.player-seat[data-seat="3"] {
+  left: 36%;
+  bottom: -65px;
+}
+.player-seat[data-seat="4"] {
+  left: -12px;
+  bottom: 18%;
+}
+.player-seat[data-seat="5"] {
+  left: -12px;
+  top: 22%;
 }
 
+/* Six-card playing area */
 #centerArea {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 48%;
   transform: translate(-50%, -50%);
   width: 72%;
-  min-height: 130px;
+  min-height: 160px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  z-index: 2;
 }
 
 .center-label {
-  color: #d9e9dd;
   font-size: 11px;
   font-weight: bold;
-  margin-bottom: 12px;
+  color: #d9e9dd;
+  margin-bottom: 10px;
 }
 
 #centerCards {
@@ -223,16 +200,14 @@ button:disabled {
   grid-template-columns: repeat(3, 54px);
   grid-template-rows: repeat(2, 76px);
   gap: 8px;
-  justify-content: center;
-  align-content: center;
 }
 
 .played-card {
   width: 54px;
   height: 76px;
   border-radius: 6px;
-  background: #fff;
-  color: #111;
+  background: white;
+  color: #171717;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -240,27 +215,16 @@ button:disabled {
   box-shadow: 0 2px 5px #0008;
 }
 
-.played-card small {
-  font-size: 10px;
-  color: #555;
-}
+.played-card small { font-size: 10px; }
+.played-card strong { font-size: 21px; }
 
-.played-card strong {
-  font-size: 21px;
-}
+.red-card { color: #d21e2b !important; }
+.black-card { color: #171717 !important; }
 
-.red-card {
-  color: #d21e2b !important;
-}
-
-.black-card {
-  color: #171717 !important;
-}
-
-/* Trump and closed piles at table corners */
+/* Trump and closed piles */
 .table-pile {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -268,44 +232,38 @@ button:disabled {
 }
 
 #trumpSlot {
-  left: 10px;
-  bottom: 12px;
+  left: 18px;
+  bottom: 18px;
 }
 
 #closedPile {
-  right: 10px;
-  bottom: 12px;
+  right: 18px;
+  bottom: 18px;
 }
 
 .pile-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
-  color: #f2d99f;
+  color: #ffe4a8;
+  text-shadow: 0 1px 3px #000;
 }
 
 .mini-card {
-  width: 42px;
-  height: 57px;
+  width: 46px;
+  height: 62px;
   border-radius: 6px;
-  background: #f8f8ed;
+  background: #fff;
   color: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: bold;
-  box-shadow: 0 2px 5px #0008;
+  box-shadow: 0 2px 6px #000;
 }
 
-#handArea {
-  margin: 15px 0;
-  text-align: center;
-}
-
-#handArea h3 {
-  color: #f2c66d;
-  font-size: 15px;
-}
+#handArea { margin: 18px 0; text-align: center; }
+#handArea h3 { color: #f2c66d; font-size: 15px; }
 
 #hand {
   display: flex;
@@ -318,21 +276,15 @@ button:disabled {
   width: 43px;
   height: 62px;
   padding: 5px;
-  background: #fff;
+  background: white;
   color: #171717;
-  border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 18px;
 }
 
-#start,
-#bots {
+#start, #bots {
   width: 100%;
   margin: 6px 0;
-}
-
-#bots {
-  background: #e9b85b;
 }
 
 #emojiPanel {
@@ -350,42 +302,24 @@ button:disabled {
   gap: 7px;
 }
 
-.emoji-btn {
-  padding: 8px 11px;
-  font-size: 19px;
-}
+.emoji-btn { padding: 8px 11px; font-size: 19px; }
+.emoji-message { padding: 5px; font-size: 14px; }
 
-.emoji-message {
-  padding: 5px;
-  font-size: 14px;
-}
+#error { color: #ffaaaa; text-align: center; }
 
-#error {
-  color: #ffaaaa;
-  text-align: center;
-  font-size: 14px;
-}
+[hidden] { display: none !important; }
 
-[hidden] {
-  display: none !important;
-}
-
-@media (min-width: 650px) {
-  #table {
-    height: 430px;
-  }
-
+@media (max-width: 420px) {
+  #table { height: 340px; }
+  .player-seat { width: 29%; }
+  .player-seat[data-seat="1"],
+  .player-seat[data-seat="2"] { right: -5px; }
+  .player-seat[data-seat="4"],
+  .player-seat[data-seat="5"] { left: -5px; }
   #centerCards {
-    grid-template-columns: repeat(3, 65px);
-    grid-template-rows: repeat(2, 90px);
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 66px);
+    gap: 5px;
   }
-
-  .played-card {
-    width: 65px;
-    height: 90px;
-  }
-
-  #seats {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+  .played-card { width: 46px; height: 66px; }
 }
