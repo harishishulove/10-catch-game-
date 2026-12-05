@@ -1,4 +1,3 @@
-
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
@@ -40,6 +39,8 @@ function newRoom(code, socketId, name) {
     roundTarget: 0, closedCards: [],
     trump: null, trumpCard: null, ledSuit: null,
     openingLeadPending: false,
+    roundResolving: false,
+    roundTimer: null,
     scores: { A: 0, B: 0 },
     captured: { A: [], B: [] },
     message: '', botTimer: null
@@ -123,6 +124,7 @@ function deal(room) {
   room.trumpCard = null;
   room.ledSuit = null;
   room.openingLeadPending = true;
+  room.roundResolving = false;
   room.started = true;
   room.message = 'Game started – Ace of Spades must start';
 }
@@ -194,6 +196,7 @@ function finishRound(room) {
 
 function playCard(room, seat, cardId) {
   if (!room.started || room.turn !== seat) return { error: 'Not your turn' };
+  if (room.roundResolving) return { error: 'Please wait for the round to finish' };
 
   const hand = room.hands[seat];
   const index = hand.findIndex(c => c.id === cardId);
@@ -230,12 +233,22 @@ function playCard(room, seat, cardId) {
     return { done: false };
   }
 
-  finishRound(room);
+  // Keep all six cards visible before clearing the trick.
+  room.roundResolving = true;
+
+  room.roundTimer = setTimeout(() => {
+    finishRound(room);
+    room.roundResolving = false;
+    room.roundTimer = null;
+    emitRoom(room);
+    scheduleBot(room);
+  }, 1500);
+
   return { done: true };
 }
 
 function botPlay(room) {
-  if (!room.started || room.turn == null) return;
+  if (!room.started || room.turn == null || room.roundResolving) return;
 
   const seat = room.turn;
   const player = room.players[seat];
@@ -260,7 +273,7 @@ function botPlay(room) {
 
 function scheduleBot(room) {
   if (room.botTimer) clearTimeout(room.botTimer);
-  if (!room.started || room.turn == null) return;
+  if (!room.started || room.turn == null || room.roundResolving) return;
 
   if (room.players[room.turn]?.isBot) {
     room.botTimer = setTimeout(() => botPlay(room), 900);
@@ -381,4 +394,4 @@ io.on('connection', socket => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`10 Catch server listening on ${PORT}`));
-            
+                            
