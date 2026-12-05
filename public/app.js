@@ -1,3 +1,4 @@
+
 const socket = io();
 
 let roomCode = '';
@@ -7,6 +8,48 @@ let isHost = false;
 const $ = id => document.getElementById(id);
 
 const name = () => $('name').value.trim() || 'Player';
+
+const EMOJIS = ['😂', '👍', '❤️', '😮', '😡', '🔥', '👏', '😭'];
+
+function setupExtraControls() {
+  if (!$('bots')) {
+    const botButton = document.createElement('button');
+    botButton.id = 'bots';
+    botButton.textContent = 'Play with Bots';
+    $('entry').appendChild(botButton);
+
+    botButton.onclick = () => {
+      $('error').textContent = '';
+      socket.emit('createRoom', { name: name() });
+      botButton.disabled = true;
+      botButton.textContent = 'Creating bot game...';
+    };
+  }
+
+  if (!$('emojiPanel')) {
+    const panel = document.createElement('div');
+    panel.id = 'emojiPanel';
+    panel.innerHTML = `
+      <h3>Emoji Chat</h3>
+      <div id="emojiButtons">
+        ${EMOJIS.map(e => `<button class="emoji-btn" data-emoji="${e}">${e}</button>`).join('')}
+      </div>
+      <div id="emojiMessages" aria-live="polite"></div>
+    `;
+    $('game').appendChild(panel);
+
+    panel.querySelectorAll('.emoji-btn').forEach(button => {
+      button.onclick = () => {
+        socket.emit('chatEmoji', {
+          code: roomCode,
+          emoji: button.dataset.emoji
+        });
+      };
+    });
+  }
+}
+
+setupExtraControls();
 
 $('create').onclick = () => {
   $('error').textContent = '';
@@ -48,9 +91,14 @@ socket.on('state', s => {
   $('start').disabled =
     s.started || !s.players.every(p => p.connected);
 
+  const botButton = $('bots');
+  if (botButton) {
+    botButton.hidden = !isHost || s.started;
+  }
+
   $('status').textContent = s.started
     ? `Your seat: P${mySeat} · Turn: ${s.turn ? 'P' + s.turn : '-'}`
-    : 'Waiting for all six players';
+    : 'Waiting for players';
 
   $('info').textContent =
     `${s.message || ''} | Team A: ${s.scores.A} tens · Team B: ${s.scores.B} tens`;
@@ -70,7 +118,7 @@ function renderSeats(s) {
     const actualSeat = (mySeat - 1 + relativeIndex) % 6;
     const player = s.players.find(p => p.seat === actualSeat + 1);
 
-    if (!player) {
+    if (!player || player.name === 'Waiting...') {
       element.innerHTML = '<span>Waiting...</span>';
       return;
     }
@@ -86,19 +134,17 @@ function renderSeats(s) {
       <strong>${escapeHtml(player.name)}</strong>
       <span class="team-name">Team ${player.team}</span>
       <span class="player-count">
-        ${isMe ? 'You' : (player.cardCount ?? 0) + ' cards'}
+        ${isMe ? 'You' : player.cardCount + ' cards'}
       </span>
       <span class="connection-dot">
-        ${player.connected ? '🟢' : '⚪'}
+        ${player.isBot ? '🤖' : player.connected ? '🟢' : '⚪'}
       </span>
     `;
   });
 }
 
 function renderCenter(s) {
-  const area = $('centerCards');
-
-  area.innerHTML = (s.trick || []).map(play => {
+  $('centerCards').innerHTML = (s.trick || []).map(play => {
     const card = play.card;
 
     return `
@@ -139,9 +185,7 @@ function renderTeamSlots(id, cards) {
 }
 
 function renderHand(s) {
-  const hand = $('hand');
-
-  hand.innerHTML = (s.hand || []).map(card => `
+  $('hand').innerHTML = (s.hand || []).map(card => `
     <button
       class="card ${cardColor(card.suit)}"
       data-card="${escapeAttr(card.id)}"
@@ -151,7 +195,7 @@ function renderHand(s) {
     </button>
   `).join('');
 
-  hand.querySelectorAll('[data-card]').forEach(button => {
+  $('hand').querySelectorAll('[data-card]').forEach(button => {
     button.onclick = () => {
       socket.emit('playCard', {
         code: roomCode,
@@ -161,8 +205,24 @@ function renderHand(s) {
   });
 }
 
+socket.on('chatEmoji', data => {
+  const messages = $('emojiMessages');
+  if (!messages) return;
+
+  const item = document.createElement('div');
+  item.className = 'emoji-message';
+  item.textContent = `P${data.seat}: ${data.emoji}`;
+  messages.prepend(item);
+
+  while (messages.children.length > 8) {
+    messages.lastElementChild.remove();
+  }
+});
+
 function cardColor(suit) {
-  return suit === '♥' || suit === '♦' ? 'red-card' : 'black-card';
+  return suit === '♥' || suit === '♦'
+    ? 'red-card'
+    : 'black-card';
 }
 
 function escapeHtml(value) {
