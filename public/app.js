@@ -1,5 +1,11 @@
 const socket=io();
 let roomCode='',mySeat=0,isHost=false;
+let playerId = localStorage.getItem('tenCatchPlayerId');
+
+if (!playerId) {
+  playerId = 'P-' + Math.random().toString(36).slice(2) + Date.now();
+  localStorage.setItem('tenCatchPlayerId', playerId);
+}
 const $=id=>document.getElementById(id);
 const name=()=>$('name').value.trim()||'Player';
 $('create').onclick=()=>{ $('error').textContent=''; socket.emit('createRoom',{name:name()}); };
