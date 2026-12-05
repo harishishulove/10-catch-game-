@@ -78,6 +78,7 @@ socket.on('disconnect', () => {
 socket.on('joined', data => {
   roomCode = data.code;
   mySeat = data.seat;
+
   $('entry').hidden = true;
   $('game').hidden = false;
   $('room').textContent = roomCode;
@@ -129,7 +130,14 @@ function renderSeats(s) {
       element.classList.add('current-turn');
     }
 
-    element.textContent = player.name;
+    const team = String(player.team || '').toUpperCase();
+
+    element.innerHTML = `
+      <span class="player-name">${escapeHtml(player.name)}</span>
+      <small class="team-badge team-${team.toLowerCase()}">
+        ${escapeHtml(team ? 'TEAM ' + team : '')}
+      </small>
+    `;
   });
 }
 
