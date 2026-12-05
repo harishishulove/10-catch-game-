@@ -39,6 +39,7 @@ function newRoom(code, socketId, name) {
     leader: null, turn: null, hands: [], trick: [],
     roundTarget: 0, closedCards: [],
     trump: null, trumpCard: null, ledSuit: null,
+    openingLeadPending: false,
     scores: { A: 0, B: 0 },
     captured: { A: [], B: [] },
     message: '', botTimer: null
@@ -121,8 +122,9 @@ function deal(room) {
   room.trump = null;
   room.trumpCard = null;
   room.ledSuit = null;
+  room.openingLeadPending = true;
   room.started = true;
-  room.message = 'Game started – Ace of Spades starts';
+  room.message = 'Game started – Ace of Spades must start';
 }
 
 function compareCards(a, b, trump, ledSuit) {
@@ -199,12 +201,20 @@ function playCard(room, seat, cardId) {
 
   const card = hand[index];
 
+  if (room.openingLeadPending && card.id !== 'A♠') {
+    return { error: 'First card must be Ace of Spades' };
+  }
+
   if (room.ledSuit && card.suit !== room.ledSuit &&
       hand.some(c => c.suit === room.ledSuit)) {
     return { error: 'You must follow the led suit' };
   }
 
   hand.splice(index, 1);
+
+  if (room.openingLeadPending) {
+    room.openingLeadPending = false;
+  }
 
   if (!room.ledSuit) {
     room.ledSuit = card.suit;
@@ -234,9 +244,13 @@ function botPlay(room) {
   const hand = room.hands[seat];
   let options = hand;
 
-  if (room.ledSuit && hand.some(c => c.suit === room.ledSuit)) {
+  if (room.openingLeadPending) {
+    options = hand.filter(c => c.id === 'A♠');
+  } else if (room.ledSuit && hand.some(c => c.suit === room.ledSuit)) {
     options = hand.filter(c => c.suit === room.ledSuit);
   }
+
+  if (!options.length) return;
 
   const card = options[crypto.randomInt(options.length)];
   playCard(room, seat, card.id);
@@ -367,3 +381,4 @@ io.on('connection', socket => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`10 Catch server listening on ${PORT}`));
+            
