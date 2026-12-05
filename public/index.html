@@ -79,6 +79,7 @@
       </div>
 
       <button id="start" hidden>Start Game</button>
+      <button id="bots" hidden>Play with Bots</button>
     </section>
 
     <p id="error" role="alert" aria-live="polite"></p>
@@ -86,6 +87,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/app.js"></script>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
