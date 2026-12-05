@@ -1,4 +1,3 @@
-
 const socket = io();
 
 let roomCode = '';
@@ -36,7 +35,10 @@ function setupControls() {
       const btn = document.createElement('button');
       btn.className = 'emoji-btn';
       btn.textContent = emoji;
-      btn.onclick = () => socket.emit('chatEmoji', { code: roomCode, emoji });
+      btn.onclick = () => socket.emit('chatEmoji', {
+        code: roomCode,
+        emoji
+      });
       buttons.appendChild(btn);
     });
 
@@ -126,17 +128,28 @@ function renderSeats(s) {
       return;
     }
 
-    if (player.seat === mySeat) element.classList.add('my-seat');
+    if (player.seat === mySeat) {
+      element.classList.add('my-seat');
+    }
+
     if (s.started && s.turn === player.seat) {
       element.classList.add('current-turn');
     }
 
     const team = String(player.team || '').toUpperCase();
+    const count = player.cardCount ?? 0;
 
     element.innerHTML = `
-      <span class="player-name">${escapeHtml(player.name)}</span>
+      <span class="player-name">
+        ${escapeHtml(player.name)}
+      </span>
+
       <small class="team-badge team-${team.toLowerCase()}">
         ${escapeHtml(team ? 'TEAM ' + team : '')}
+      </small>
+
+      <small class="card-count">
+        🂠 ${count}
       </small>
     `;
   });
@@ -158,6 +171,7 @@ function renderCenter(s) {
 
 function renderTrump(s) {
   const card = s.trumpCard;
+
   $('trumpCard').innerHTML = card
     ? `<strong class="${cardColor(card.suit)}">${escapeHtml(card.rank)}${escapeHtml(card.suit)}</strong>`
     : '?';
@@ -177,6 +191,7 @@ function renderTeamSlots(id, cards) {
 
   slots.forEach((slot, index) => {
     const card = cards.filter(c => c.rank === '10')[index];
+
     slot.className = card ? cardColor(card.suit) : '';
     slot.textContent = card ? `10${card.suit}` : '';
   });
@@ -206,6 +221,7 @@ socket.on('chatEmoji', data => {
   const item = document.createElement('div');
   item.className = 'emoji-message';
   item.textContent = `P${data.seat}: ${data.emoji}`;
+
   messages.prepend(item);
 
   while (messages.children.length > 8) {
@@ -214,7 +230,9 @@ socket.on('chatEmoji', data => {
 });
 
 function cardColor(suit) {
-  return suit === '♥' || suit === '♦' ? 'red-card' : 'black-card';
+  return suit === '♥' || suit === '♦'
+    ? 'red-card'
+    : 'black-card';
 }
 
 function escapeHtml(value) {
