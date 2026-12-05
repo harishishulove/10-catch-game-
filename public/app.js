@@ -1,4 +1,3 @@
-
 const socket = io();
 
 let roomCode = '';
@@ -7,65 +6,91 @@ let isHost = false;
 
 const $ = id => document.getElementById(id);
 
-const name = () => $('name').value.trim() || 'Player';
-
 const EMOJIS = ['😂', '👍', '❤️', '😮', '😡', '🔥', '👏', '😭'];
 
-function setupExtraControls() {
-  if (!$('bots')) {
-    const botButton = document.createElement('button');
-    botButton.id = 'bots';
-    botButton.textContent = 'Play with Bots';
-    $('entry').appendChild(botButton);
+function playerName() {
+  return $('name').value.trim() || 'Player';
+}
 
-    botButton.onclick = () => {
+// CREATE BOT BUTTON AND EMOJI CHAT
+function setupControls() {
+  if (!$('bots')) {
+    const btn = document.createElement('button');
+    btn.id = 'bots';
+    btn.textContent = 'Play with Bots';
+    btn.hidden = true;
+    $('start').insertAdjacentElement('afterend', btn);
+
+    btn.onclick = () => {
       $('error').textContent = '';
-      socket.emit('createRoom', { name: name() });
-      botButton.disabled = true;
-      botButton.textContent = 'Creating bot game...';
+      btn.disabled = true;
+      btn.textContent = 'Starting bot game...';
+      socket.emit('startWithBots');
     };
   }
 
   if (!$('emojiPanel')) {
     const panel = document.createElement('div');
     panel.id = 'emojiPanel';
-    panel.innerHTML = `
-      <h3>Emoji Chat</h3>
-      <div id="emojiButtons">
-        ${EMOJIS.map(e => `<button class="emoji-btn" data-emoji="${e}">${e}</button>`).join('')}
-      </div>
-      <div id="emojiMessages" aria-live="polite"></div>
-    `;
-    $('game').appendChild(panel);
 
-    panel.querySelectorAll('.emoji-btn').forEach(button => {
-      button.onclick = () => {
+    const heading = document.createElement('h3');
+    heading.textContent = 'Emoji Chat';
+    panel.appendChild(heading);
+
+    const buttons = document.createElement('div');
+    buttons.id = 'emojiButtons';
+
+    EMOJIS.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.className = 'emoji-btn';
+      btn.textContent = emoji;
+
+      btn.onclick = () => {
         socket.emit('chatEmoji', {
           code: roomCode,
-          emoji: button.dataset.emoji
+          emoji
         });
       };
+
+      buttons.appendChild(btn);
     });
+
+    panel.appendChild(buttons);
+
+    const messages = document.createElement('div');
+    messages.id = 'emojiMessages';
+    messages.setAttribute('aria-live', 'polite');
+    panel.appendChild(messages);
+
+    $('game').appendChild(panel);
   }
 }
 
-setupExtraControls();
+setupControls();
 
+// CREATE ROOM
 $('create').onclick = () => {
   $('error').textContent = '';
-  socket.emit('createRoom', { name: name() });
+  socket.emit('createRoom', {
+    name: playerName()
+  });
 };
 
+// JOIN ROOM
 $('join').onclick = () => {
   $('error').textContent = '';
   socket.emit('joinRoom', {
     code: $('code').value.trim(),
-    name: name()
+    name: playerName()
   });
 };
 
-$('start').onclick = () => socket.emit('startGame');
+// NORMAL SIX PLAYER START
+$('start').onclick = () => {
+  socket.emit('startGame');
+};
 
+// CONNECTION
 socket.on('connect', () => {
   $('connection').textContent = 'Connected to game server';
 });
@@ -74,6 +99,7 @@ socket.on('disconnect', () => {
   $('connection').textContent = 'Disconnected — reconnecting...';
 });
 
+// ROOM JOINED
 socket.on('joined', data => {
   roomCode = data.code;
   mySeat = data.seat;
@@ -81,8 +107,15 @@ socket.on('joined', data => {
   $('entry').hidden = true;
   $('game').hidden = false;
   $('room').textContent = roomCode;
+
+  const botButton = $('bots');
+  if (botButton) {
+    botButton.disabled = false;
+    botButton.textContent = 'Play with Bots';
+  }
 });
 
+// GAME STATE
 socket.on('state', s => {
   mySeat = s.mySeat;
   isHost = !!s.isHost;
@@ -92,8 +125,17 @@ socket.on('state', s => {
     s.started || !s.players.every(p => p.connected);
 
   const botButton = $('bots');
+
   if (botButton) {
-    botButton.hidden = !isHost || s.started;
+    const hasEmptySeats = s.players.some(p => !p.connected);
+
+    botButton.hidden =
+      !isHost || s.started || !hasEmptySeats;
+
+    if (!s.started) {
+      botButton.disabled = false;
+      botButton.textContent = 'Play with Bots';
+    }
   }
 
   $('status').textContent = s.started
@@ -111,14 +153,19 @@ socket.on('state', s => {
   renderHand(s);
 });
 
+// PLAYER SEATS
 function renderSeats(s) {
   const seats = document.querySelectorAll('.player-seat');
 
   seats.forEach((element, relativeIndex) => {
     const actualSeat = (mySeat - 1 + relativeIndex) % 6;
-    const player = s.players.find(p => p.seat === actualSeat + 1);
 
-    if (!player || player.name === 'Waiting...') {
+    const player = s.players.find(
+      p => p.seat === actualSeat + 1
+    );
+
+    if (!player || !player.connected) {
+      element.className = 'player-seat';
       element.innerHTML = '<span>Waiting...</span>';
       return;
     }
@@ -127,22 +174,28 @@ function renderSeats(s) {
     const isTurn = s.started && s.turn === player.seat;
 
     element.className = 'player-seat';
+
     if (isMe) element.classList.add('my-seat');
     if (isTurn) element.classList.add('current-turn');
+
+    const playerLabel = player.isBot
+      ? '🤖 Bot'
+      : isMe
+        ? 'You'
+        : `${player.cardCount ?? 0} cards`;
 
     element.innerHTML = `
       <strong>${escapeHtml(player.name)}</strong>
       <span class="team-name">Team ${player.team}</span>
-      <span class="player-count">
-        ${isMe ? 'You' : player.cardCount + ' cards'}
-      </span>
+      <span class="player-count">${playerLabel}</span>
       <span class="connection-dot">
-        ${player.isBot ? '🤖' : player.connected ? '🟢' : '⚪'}
+        ${player.isBot ? '🤖' : '🟢'}
       </span>
     `;
   });
 }
 
+// CENTER CARDS
 function renderCenter(s) {
   $('centerCards').innerHTML = (s.trick || []).map(play => {
     const card = play.card;
@@ -156,6 +209,7 @@ function renderCenter(s) {
   }).join('');
 }
 
+// TRUMP CARD
 function renderTrump(s) {
   const card = s.trumpCard;
 
@@ -164,10 +218,12 @@ function renderTrump(s) {
     : '?';
 }
 
+// CLOSED PILE
 function renderClosed(s) {
   $('closedCards').textContent = s.closedCount || 0;
 }
 
+// CAPTURED TENS
 function renderCaptured(s) {
   renderTeamSlots('teamASlots', s.captured?.A || []);
   renderTeamSlots('teamBSlots', s.captured?.B || []);
@@ -184,8 +240,11 @@ function renderTeamSlots(id, cards) {
   });
 }
 
+// MY HAND
 function renderHand(s) {
-  $('hand').innerHTML = (s.hand || []).map(card => `
+  const hand = $('hand');
+
+  hand.innerHTML = (s.hand || []).map(card => `
     <button
       class="card ${cardColor(card.suit)}"
       data-card="${escapeAttr(card.id)}"
@@ -195,7 +254,7 @@ function renderHand(s) {
     </button>
   `).join('');
 
-  $('hand').querySelectorAll('[data-card]').forEach(button => {
+  hand.querySelectorAll('[data-card]').forEach(button => {
     button.onclick = () => {
       socket.emit('playCard', {
         code: roomCode,
@@ -205,6 +264,7 @@ function renderHand(s) {
   });
 }
 
+// EMOJI CHAT RECEIVE
 socket.on('chatEmoji', data => {
   const messages = $('emojiMessages');
   if (!messages) return;
@@ -212,6 +272,7 @@ socket.on('chatEmoji', data => {
   const item = document.createElement('div');
   item.className = 'emoji-message';
   item.textContent = `P${data.seat}: ${data.emoji}`;
+
   messages.prepend(item);
 
   while (messages.children.length > 8) {
@@ -219,12 +280,14 @@ socket.on('chatEmoji', data => {
   }
 });
 
+// CARD COLOURS
 function cardColor(suit) {
   return suit === '♥' || suit === '♦'
     ? 'red-card'
     : 'black-card';
 }
 
+// HTML SAFETY
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;',
@@ -239,6 +302,13 @@ function escapeAttr(value) {
   return escapeHtml(value);
 }
 
+// SERVER ERRORS
 socket.on('errorMsg', message => {
   $('error').textContent = message;
+
+  const botButton = $('bots');
+  if (botButton) {
+    botButton.disabled = false;
+    botButton.textContent = 'Play with Bots';
+  }
 });
