@@ -1,3 +1,4 @@
+
 const socket = io();
 
 let roomCode = '';
@@ -142,12 +143,17 @@ function renderSeats(s) {
 }
 
 function renderCenter(s) {
-  $('centerCards').innerHTML = (s.trick || []).map(play => `
-    <div class="played-card ${cardColor(play.card.suit)}">
-      <small>P${play.seat}</small>
-      <strong>${escapeHtml(play.card.rank)}${escapeHtml(play.card.suit)}</strong>
-    </div>
-  `).join('');
+  $('centerCards').innerHTML = (s.trick || []).map(play => {
+    const player = s.players.find(p => p.seat === play.seat);
+    const name = player ? player.name : `P${play.seat}`;
+
+    return `
+      <div class="played-card ${cardColor(play.card.suit)}">
+        <small title="${escapeAttr(name)}">${escapeHtml(name)}</small>
+        <strong>${escapeHtml(play.card.rank)}${escapeHtml(play.card.suit)}</strong>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderTrump(s) {
