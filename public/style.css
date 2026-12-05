@@ -1,3 +1,407 @@
-*{box-sizing:border-box}body{margin:0;background:#123c31;color:#fff;font-family:system-ui,sans-serif}main{max-width:620px;margin:auto;padding:22px}h1{text-align:center;letter-spacing:4px}section{background:#1b5746;padding:18px;border-radius:16px;margin:16px 0}input,button{font:inherit;padding:12px;border:0;border-radius:9px;margin:5px}input{max-width:100%;width:100%;color:#111}button{background:#f3d36b;color:#222;font-weight:700}.join{display:flex;align-items:center}.join input{flex:1}#players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.player{background:#246b56;padding:10px;border-radius:8px}.card{background:#fff;color:#111;border-radius:10px;padding:12px 8px;margin:4px;font-size:18px;min-width:52px}#hand{display:flex;flex-wrap:wrap;justify-content:center}#error{color:#ffe18b;min-height:24px}
+* {
+  box-sizing: border-box;
+}
 
-.tagline{text-align:center;color:#d7e9df;margin-top:-12px;font-size:14px}#connection{font-size:13px;color:#d7e9df}#start{width:100%;margin-top:12px}button:disabled{opacity:.5}button:active{transform:scale(.98)}.card{min-height:68px;min-width:56px;box-shadow:0 3px 0 #c7c7c7}#error{overflow-wrap:anywhere}body{padding-bottom:env(safe-area-inset-bottom)}
+body {
+  margin: 0;
+  padding: 12px 8px env(safe-area-inset-bottom);
+  background: #123c31;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 620px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  letter-spacing: 4px;
+  margin: 8px 0;
+}
+
+h2, h3 {
+  margin: 8px 0;
+}
+
+.tagline {
+  text-align: center;
+  color: #d7e9df;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+section {
+  background: #1b5746;
+  padding: 12px;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+
+input, button {
+  font: inherit;
+  padding: 11px;
+  border: 0;
+  border-radius: 9px;
+  margin: 4px 0;
+}
+
+input {
+  width: 100%;
+  color: #111;
+}
+
+button {
+  background: #f3d36b;
+  color: #222;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.join {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.join input {
+  flex: 1;
+  min-width: 0;
+}
+
+.join button {
+  flex-shrink: 0;
+}
+
+#game-header {
+  text-align: center;
+}
+
+#connection {
+  font-size: 12px;
+  color: #d7e9df;
+}
+
+#status, #info {
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#table {
+  position: relative;
+  width: 100%;
+  height: 570px;
+  margin: 12px auto;
+  border: 8px solid #70472c;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #26765b 0%, #15513e 75%);
+  box-shadow: inset 0 0 0 3px #4a9a70, 0 5px 12px #071f19;
+  overflow: hidden;
+}
+
+.table-pile {
+  position: absolute;
+  top: 36%;
+  z-index: 3;
+  text-align: center;
+  font-size: 10px;
+}
+
+#trumpSlot {
+  left: 12%;
+}
+
+#closedPile {
+  right: 12%;
+}
+
+.pile-label {
+  display: block;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+
+.mini-card {
+  width: 36px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #111;
+  border: 2px solid #d8d8d8;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 2px 4px #0005;
+}
+
+#seats {
+  position: absolute;
+  inset: 0;
+}
+
+.player-seat {
+  position: absolute;
+  width: 104px;
+  min-height: 57px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  background: #164a39;
+  border: 1px solid #77a78b;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.player-seat strong {
+  font-size: 12px;
+}
+
+.team-name {
+  font-size: 10px;
+  color: #f3d36b;
+}
+
+.player-count {
+  font-size: 10px;
+}
+
+.connection-dot {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  font-size: 9px;
+}
+
+.player-seat.current-turn {
+  border: 2px solid #ffe16b;
+  background: #286c4d;
+  box-shadow: 0 0 10px #ffe16b99;
+}
+
+.player-seat.my-seat {
+  border-color: #fff;
+}
+
+.player-seat:nth-child(1) {
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+}
+
+.player-seat:nth-child(2) {
+  left: 5%;
+  bottom: 25%;
+}
+
+.player-seat:nth-child(3) {
+  left: 8%;
+  top: 13%;
+}
+
+.player-seat:nth-child(4) {
+  left: 50%;
+  top: 5%;
+  transform: translateX(-50%);
+}
+
+.player-seat:nth-child(5) {
+  right: 8%;
+  top: 13%;
+}
+
+.player-seat:nth-child(6) {
+  right: 5%;
+  bottom: 25%;
+}
+
+#centerArea {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  transform: translate(-50%, -50%);
+  width: 58%;
+  min-height: 100px;
+  text-align: center;
+}
+
+.center-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  color: #d7e9df;
+}
+
+#centerCards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.played-card {
+  width: 38px;
+  height: 48px;
+  background: #fff;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 4px #0005;
+}
+
+.played-card small {
+  font-size: 8px;
+  color: #555;
+}
+
+.played-card strong {
+  font-size: 13px;
+}
+
+.red-card {
+  color: #d71920 !important;
+}
+
+.black-card {
+  color: #111 !important;
+}
+
+.team-area {
+  position: absolute;
+  bottom: 17%;
+  width: 88px;
+  text-align: center;
+  z-index: 2;
+}
+
+#teamA {
+  left: 7%;
+}
+
+#teamB {
+  right: 7%;
+}
+
+.team-area > strong {
+  display: block;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
+.ten-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3px;
+}
+
+.ten-slots span {
+  height: 23px;
+  border: 1px dashed #a6c9b4;
+  border-radius: 4px;
+  background: #ffffff12;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.ten-slots span:not(:empty) {
+  background: #fff;
+}
+
+#handArea {
+  text-align: center;
+  margin: 12px 0;
+}
+
+#hand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.card {
+  min-width: 43px;
+  min-height: 59px;
+  margin: 0;
+  padding: 6px 4px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 16px;
+  box-shadow: 0 2px 3px #0004;
+}
+
+#start {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+
+#error {
+  min-height: 24px;
+  color: #ffe18b;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 380px) {
+  #table {
+    height: 530px;
+  }
+
+  .player-seat {
+    width: 88px;
+    min-height: 52px;
+    font-size: 10px;
+  }
+
+  .player-seat strong {
+    font-size: 11px;
+  }
+
+  .table-pile {
+    top: 37%;
+  }
+
+  #centerArea {
+    width: 62%;
+  }
+
+  .played-card {
+    width: 34px;
+    height: 43px;
+  }
+
+  .team-area {
+    width: 76px;
+  }
+
+  .card {
+    min-width: 39px;
+    min-height: 54px;
+    font-size: 14px;
+  }
+}
