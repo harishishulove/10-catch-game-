@@ -78,7 +78,6 @@ socket.on('disconnect', () => {
 socket.on('joined', data => {
   roomCode = data.code;
   mySeat = data.seat;
-
   $('entry').hidden = true;
   $('game').hidden = false;
   $('room').textContent = roomCode;
@@ -118,29 +117,19 @@ function renderSeats(s) {
     const actualSeat = (mySeat - 1 + relativeIndex) % 6;
     const player = s.players.find(p => p.seat === actualSeat + 1);
 
+    element.className = 'player-seat';
+
     if (!player || !player.connected) {
-      element.className = 'player-seat';
-      element.innerHTML = '<span>Waiting...</span>';
+      element.textContent = 'Waiting';
       return;
     }
 
-    const isMe = player.seat === mySeat;
-    const isTurn = s.started && s.turn === player.seat;
+    if (player.seat === mySeat) element.classList.add('my-seat');
+    if (s.started && s.turn === player.seat) {
+      element.classList.add('current-turn');
+    }
 
-    element.className = 'player-seat';
-    if (isMe) element.classList.add('my-seat');
-    if (isTurn) element.classList.add('current-turn');
-
-    const label = player.isBot
-      ? '🤖 Bot'
-      : isMe ? 'You' : `${player.cardCount ?? 0} cards`;
-
-    element.innerHTML = `
-      <strong>${escapeHtml(player.name)}</strong>
-      <span class="team-name">Team ${player.team}</span>
-      <span class="player-count">${label}</span>
-      <span class="connection-dot">${player.isBot ? '🤖' : '🟢'}</span>
-    `;
+    element.textContent = player.name;
   });
 }
 
