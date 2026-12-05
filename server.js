@@ -4,7 +4,12 @@ const { Server } = require('socket.io');
 const crypto = require('crypto');
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  connectionStateRecovery: {
+    maxDisconnectionDuration: 2 * 60 * 1000,
+    skipMiddlewares: true
+  }
+});
 app.use(express.static('public'));
 const rooms = new Map();
 const SUITS = ['♠','♥','♦','♣'];
@@ -77,6 +82,28 @@ io.on('connection',socket=>{
  socket.on('joinRoom',({code,name})=>{const r=rooms.get(String(code||'').trim());if(!r)return socket.emit('errorMsg','Room not found');if(r.started)return socket.emit('errorMsg','Game already started');const seat=r.players.findIndex(p=>!p);if(seat<0)return socket.emit('errorMsg','Room is full');r.players[seat]={socketId:socket.id,name:(name||`Player ${seat+1}`).slice(0,20)};socket.join(r.code);socket.emit('joined',{code:r.code,seat:seat+1});emitRoom(r);});
  socket.on('startGame',()=>{const r=[...rooms.values()].find(x=>x.host===socket.id);if(!r)return;if(r.players.some(p=>!p))return socket.emit('errorMsg','Need all 6 players');r.scores={A:0,B:0};r.captured={A:[],B:[]};deal(r);emitRoom(r);});
  socket.on('playCard',({code,cardId})=>{const r=rooms.get(code);if(!r)return;const seat=r.players.findIndex(p=>p&&p.socketId===socket.id);if(seat<0)return;const result=playCard(r,seat,cardId);if(result.error)socket.emit('errorMsg',result.error);else emitRoom(r);});
- socket.on('disconnect',()=>{for(const r of rooms.values()){const i=r.players.findIndex(p=>p&&p.socketId===socket.id);if(i>=0){r.players[i]=null;if(r.host===socket.id){const next=r.players.find(p=>p);r.host=next?next.socketId:null;}r.message=`Player ${i+1} disconnected`;emitRoom(r);}}});
+ socket.on('disconnect',()=>{
+  const disconnectedId=socket.id;
+
+  setTimeout(()=>{
+    if(io.sockets.sockets.has(disconnectedId)) return;
+
+    for(const r of rooms.values()){
+      const i=r.players.findIndex(p=>p&&p.socketId===disconnectedId);
+
+      if(i>=0){
+        r.players[i]=null;
+
+        if(r.host===disconnectedId){
+          const next=r.players.find(p=>p);
+          r.host=next?next.socketId:null;
+        }
+
+        r.message=`Player ${i+1} disconnected`;
+        emitRoom(r);
+      }
+    }
+  },120000);
+});
 });
 const PORT=process.env.PORT||3000;server.listen(PORT,()=>console.log(`10 Catch server listening on ${PORT}`));
